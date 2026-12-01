@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kedai Saka Coffee — Kasir, Absensi & Penggajian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #ffffff;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .btn-primary {
+      background-color: #111111;
+      color: #ffffff;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover {
+      background-color: #262626;
+    }
+    .btn-primary:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+    .btn-outline {
+      background-color: #ffffff;
+      color: #111111;
+      border: 1px solid #d1d5db;
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover {
+      border-color: #111111;
+      background-color: #f9fafb;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-[#111111]">
+
+  <!-- Header Responsif -->
+  <header class="border-b border-gray-200 bg-white sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-3">
+        <!-- Kiri: Logo & Nama Kedai -->
+        <div class="lg:col-span-4 flex items-center justify-between lg:justify-start gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg id="brand-logo-svg" viewBox="0 0 240 240" class="w-11 h-11 shrink-0 rounded-full bg-white" aria-label="Logo Kedai Saka Coffee">
+              <circle cx="120" cy="120" r="110" fill="#ffffff" stroke="#111111" stroke-width="6" />
+              <text x="82" y="88" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22" fill="#111111" text-anchor="middle">Kedai</text>
+              <text x="118" y="138" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="56" fill="#111111" text-anchor="middle">Saka</text>
+              <g transform="translate(174, 96) rotate(24)">
+                <ellipse cx="0" cy="0" rx="11" ry="7" fill="#111111" />
+                <path d="M -9 0 Q 0 3 9 0" stroke="#ffffff" stroke-width="1.5" fill="none" />
+              </g>
+              <text x="120" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" letter-spacing="5" fill="#111111" text-anchor="middle">COFFEE</text>
+            </svg>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#111111] truncate">Kedai Saka Coffee</h1>
+              <p class="text-[11px] text-gray-500 truncate">Jl.kusuma barat 1 Blok 3 No.1</p>
+            </div>
+          </div>
+
+          <!-- Badge Status Toko (Mobile) -->
+          <span id="store-status-badge-mobile" class="lg:hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#111111] text-white shrink-0">
+            BUKA
+          </span>
+        </div>
+
+        <!-- Tengah: Waktu Realtime Bekasi (WIB) & Status Toko -->
+        <div class="lg:col-span-4 flex items-center justify-between lg:justify-center gap-3 border-y lg:border-y-0 border-gray-100 py-2 lg:py-0">
+          <div class="text-left lg:text-center">
+            <div class="flex items-center lg:justify-center gap-2">
+              <span id="live-day-date" class="text-xs font-semibold text-[#111111]">Selasa, 1 Desember 2026</span>
+              <span class="text-[11px] text-gray-400">•</span>
+              <span class="text-[11px] font-medium text-gray-500">Bekasi (WIB)</span>
+            </div>
+            <p id="live-clock-wib" class="text-sm sm:text-base font-bold font-mono tracking-wide text-[#111111]">00:00:00</p>
+          </div>
+          <span id="store-status-badge" class="hidden lg:inline-flex px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#111111] text-white shrink-0">
+            BUKA
+          </span>
+        </div>
+
+        <!-- Kanan: Navigasi Utama Sejajar -->
+        <nav class="lg:col-span-4 grid grid-cols-3 gap-2">
+          <button type="button" onclick="switchPage('penjualan')" id="nav-penjualan" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#111111] text-white text-center truncate">
+            Penjualan
+          </button>
+          <button type="button" onclick="switchPage('absensi')" id="nav-absensi" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+            Absensi
+          </button>
+          <button type="button" onclick="switchPage('owner')" id="nav-owner" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+            Menu Owner
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- ==================== PAGE 1: PENJUALAN ==================== -->
+    <section id="page-penjualan" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="border border-gray-200 rounded-xl p-4 bg-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pesanan Hari Ini</p>
+            <p id="daily-order-count" class="text-2xl sm:text-3xl font-bold mt-1 text-[#111111]">0</p>
+            <p id="daily-order-day-label" class="text-[11px] text-gray-500 mt-0.5">-</p>
+          </div>
+          <button type="button" onclick="toggleTodayOrdersModal()" class="btn-outline px-3 py-2 rounded-lg text-xs font-semibold shrink-0">
+            Lihat / Hapus
+          </button>
+        </div>
+
+        <div class="border border-gray-200 rounded-xl p-4 bg-white flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Tunai Hari Ini</p>
+            <p id="daily-cash-revenue" class="text-xl sm:text-2xl font-bold mt-1 text-[#111111]">Rp 0</p>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Pembayaran Tunai</p>
+        </div>
+
+        <div class="border border-gray-200 rounded-xl p-4 bg-white flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total QRIS Hari Ini</p>
+            <p id="daily-qris-revenue" class="text-xl sm:text-2xl font-bold mt-1 text-[#111111]">Rp 0</p>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Pembayaran QRIS</p>
+        </div>
+
+        <div class="border border-gray-200 rounded-xl p-4 bg-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pendapatan</p>
+            <p id="daily-revenue" class="text-xl sm:text-2xl font-bold mt-1 text-[#111111]">Rp 0</p>
+            <p id="daily-revenue-day-label" class="text-[11px] text-gray-500 mt-0.5">-</p>
+          </div>
+          <button type="button" onclick="resetTodayOrders()" class="btn-outline px-2.5 py-2 rounded-lg text-xs font-semibold text-red-600 shrink-0">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Riwayat Terjual Hari Ini -->
+      <div id="today-orders-panel" class="hidden border border-gray-200 rounded-xl overflow-hidden bg-white">
+        <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">Daftar Terjual Hari Ini</h3>
+          <button type="button" onclick="toggleTodayOrdersModal()" class="text-xs font-semibold text-gray-600 hover:text-[#111111] underline">Tutup</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[700px]">
+            <thead class="bg-white border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-4 py-2.5">Hari & Tanggal</th>
+                <th class="px-4 py-2.5">Jam</th>
+                <th class="px-4 py-2.5">Atas Nama</th>
+                <th class="px-4 py-2.5">Menu</th>
+                <th class="px-4 py-2.5">Metode</th>
+                <th class="px-4 py-2.5">Total</th>
+                <th class="px-4 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="today-orders-tbody" class="divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Daftar Menu + Kategori -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="text-base font-bold">Pilih Menu</h2>
+            <input type="text" id="search-menu" oninput="renderMenuGrid()" placeholder="Cari nama menu..." class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-64 focus:outline-none focus:border-[#111111]" />
+          </div>
+
+          <!-- Filter Kategori Menu -->
+          <div id="category-tabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button type="button" onclick="selectMenuCategory('Semua')" id="cat-btn-Semua" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-[#111111] text-white text-center truncate">
+              Semua
+            </button>
+            <button type="button" onclick="selectMenuCategory('Es Kopi')" id="cat-btn-Es Kopi" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+              Es Kopi
+            </button>
+            <button type="button" onclick="selectMenuCategory('Kopi Panas')" id="cat-btn-Kopi Panas" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+              Kopi Panas
+            </button>
+            <button type="button" onclick="selectMenuCategory('Non Coffee')" id="cat-btn-Non Coffee" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+              Non Coffee
+            </button>
+            <button type="button" onclick="selectMenuCategory('Makanan')" id="cat-btn-Makanan" class="col-span-2 sm:col-span-1 w-full px-3 py-2 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+              Makanan
+            </button>
+          </div>
+
+          <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Keranjang & Kalkulator -->
+        <div class="lg:col-span-4 border border-gray-200 rounded-xl p-4 bg-white space-y-4 lg:sticky lg:top-20">
+          <div class="border-b border-gray-200 pb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold">Detail Pesanan</h2>
+            <span class="text-[11px] text-gray-500">WIB Bekasi</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Atas Nama Pelanggan</label>
+            <input type="text" id="customer-name" placeholder="Masukkan nama pelanggan..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-gray-700">Menu Dipesan</span>
+              <button type="button" onclick="clearCart()" class="text-xs text-gray-500 hover:text-[#111111] underline">Hapus Semua</button>
+            </div>
+            <div id="cart-items" class="divide-y divide-gray-100 max-h-60 overflow-y-auto border border-gray-200 rounded-lg p-2 text-sm">
+              <p class="text-gray-400 text-center py-6 text-xs">Belum ada menu dipilih</p>
+            </div>
+          </div>
+
+          <!-- Pilihan Metode Pembayaran: Tunai / QRIS -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Metode Pembayaran</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectPaymentMethod('Tunai')" id="pay-btn-Tunai" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-[#111111] text-white text-center">
+                Tunai
+              </button>
+              <button type="button" onclick="selectPaymentMethod('QRIS')" id="pay-btn-QRIS" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center">
+                QRIS
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Total Item</span>
+              <span id="cart-total-qty" class="font-semibold">0 item</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Metode Bayar</span>
+              <span id="cart-payment-method-label" class="font-bold text-[#111111]">Tunai</span>
+            </div>
+            <div class="flex justify-between text-base font-bold border-t border-gray-200 pt-2">
+              <span>Total Harga</span>
+              <span id="cart-total-price">Rp 0</span>
+            </div>
+
+            <div id="cash-payment-fields" class="space-y-2 pt-1">
+              <div>
+                <label class="block text-xs text-gray-600 mb-1">Uang Tunai (Opsional)</label>
+                <input type="number" id="cash-input" oninput="updateChange()" placeholder="0" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="flex justify-between text-xs pt-0.5">
+                <span class="text-gray-600">Kembalian</span>
+                <span id="cash-change" class="font-bold">Rp 0</span>
+              </div>
+            </div>
+
+            <div id="qris-payment-note" class="hidden pt-1 text-xs text-gray-600 border-t border-gray-200">
+              Pembayaran non-tunai via <strong class="text-[#111111]">QRIS</strong> akan tercatat otomatis ke rekap QRIS harian & bulanan.
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="checkoutOrder(true)" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold">
+              Simpan & Cetak Struk
+            </button>
+            <button type="button" onclick="checkoutOrder(false)" class="btn-outline w-full py-2 rounded-lg text-sm font-semibold">
+              Simpan Pesanan Saja
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: ABSENSI ==================== -->
+    <section id="page-absensi" class="hidden space-y-6">
+      <div class="border border-gray-200 rounded-xl p-4 bg-white grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <div class="md:col-span-8 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold">Absensi Karyawan</h2>
+            <span id="absensi-store-status-pill" class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#111111] text-white">BUKA</span>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+            <span>Jam Toko: <strong id="display-store-hours" class="text-[#111111]">09:00 - 23:00</strong></span>
+            <span class="text-gray-300">|</span>
+            <span>Shift 1: <strong id="display-shift1-time" class="text-[#111111]">09:00 - 16:00</strong></span>
+            <span class="text-gray-300">|</span>
+            <span>Shift 2: <strong id="display-shift2-time" class="text-[#111111]">16:00 - 23:00</strong></span>
+          </div>
+          <p class="text-[11px] text-gray-500">Toleransi telat 5 menit: telat tetap ditandai warna merah di tabel absensi, tanpa menampilkan nominal potongan gaji di halaman ini.</p>
+        </div>
+        <div class="md:col-span-4 md:text-right border-t md:border-t-0 border-gray-100 pt-2 md:pt-0">
+          <p id="absensi-live-clock" class="text-lg font-bold font-mono text-[#111111]">00:00:00</p>
+          <p id="absensi-live-date" class="text-xs text-gray-500">-</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <!-- Input Kode Unik -->
+        <div class="border border-gray-200 rounded-xl p-5 bg-white flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider">Absen dengan Kode Unik</h3>
+            <p class="text-xs text-gray-500">Masukkan kode unik karyawan untuk mencatat jam masuk (lengkap dengan detik), durasi telat, dan jam pulang.</p>
+            <input type="text" id="attendance-code-input" onkeydown="if(event.key==='Enter') submitAttendanceByCode()" placeholder="Contoh: SAKA-01" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm uppercase focus:outline-none focus:border-[#111111]" />
+            <button type="button" onclick="submitAttendanceByCode()" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold">
+              Proses Absensi
+            </button>
+          </div>
+          <div id="attendance-feedback" class="hidden text-xs p-3 rounded-lg border"></div>
+        </div>
+
+        <!-- Scan QR Code -->
+        <div class="border border-gray-200 rounded-xl p-5 bg-white flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold uppercase tracking-wider">Scan QR Karyawan</h3>
+            <div class="flex items-center gap-2">
+              <select id="camera-facing-select" onchange="switchCameraFacing()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-[#111111]">
+                <option value="user">Kamera Depan</option>
+                <option value="environment">Kamera Belakang</option>
+              </select>
+              <button type="button" onclick="toggleQrScanner()" id="btn-toggle-scan" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">
+                Buka Kamera
+              </button>
+            </div>
+          </div>
+          <div id="qr-reader" class="w-full rounded-lg overflow-hidden border border-gray-200 bg-gray-50 min-h-[180px] flex items-center justify-center text-xs text-gray-400 p-3 text-center">
+            Pilih Kamera Depan / Belakang lalu klik "Buka Kamera"
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Absensi Hari Ini -->
+      <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+        <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-bold">Kehadiran Hari Ini</h3>
+            <span id="today-att-day-badge" class="text-xs font-medium text-gray-500"></span>
+            <select id="today-att-shift-filter" onchange="renderTodayAttendance()" class="border border-gray-300 rounded-lg px-2.5 py-1 text-xs bg-white">
+              <option value="all">Semua Shift</option>
+              <option value="1">Shift 1</option>
+              <option value="2">Shift 2</option>
+              <option value="izin">Izin</option>
+            </select>
+          </div>
+          <span class="text-xs text-gray-500">Baris merah = terlambat (tanpa info nominal potongan)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[760px]">
+            <thead class="bg-white border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-4 py-3">Hari & Tanggal</th>
+                <th class="px-4 py-3">Nama Karyawan</th>
+                <th class="px-4 py-3">Kode</th>
+                <th class="px-4 py-3">Shift / Status</th>
+                <th class="px-4 py-3">Jam Masuk</th>
+                <th class="px-4 py-3">Jam Pulang</th>
+                <th class="px-4 py-3">Keterangan Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody id="today-attendance-tbody" class="divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: MENU OWNER ==================== -->
+    <section id="page-owner" class="hidden space-y-6">
+      <!-- Login PIN Owner -->
+      <div id="owner-lock-screen" class="max-w-sm mx-auto border border-gray-200 rounded-xl p-6 bg-white space-y-4 my-6">
+        <div class="flex flex-col items-center space-y-2">
+          <svg viewBox="0 0 240 240" class="w-16 h-16 rounded-full bg-white" aria-label="Logo Kedai Saka Coffee">
+            <circle cx="120" cy="120" r="110" fill="#ffffff" stroke="#111111" stroke-width="6" />
+            <text x="82" y="88" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22" fill="#111111" text-anchor="middle">Kedai</text>
+            <text x="118" y="138" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="56" fill="#111111" text-anchor="middle">Saka</text>
+            <g transform="translate(174, 96) rotate(24)">
+              <ellipse cx="0" cy="0" rx="11" ry="7" fill="#111111" />
+              <path d="M -9 0 Q 0 3 9 0" stroke="#ffffff" stroke-width="1.5" fill="none" />
+            </g>
+            <text x="120" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" letter-spacing="5" fill="#111111" text-anchor="middle">COFFEE</text>
+          </svg>
+          <h2 class="text-lg font-bold text-center">Akses Menu Owner</h2>
+          <p class="text-xs text-gray-500 text-center">Jl.kusuma barat 1 Blok 3 No.1</p>
+        </div>
+        <input type="password" id="owner-pin-input" onkeydown="if(event.key==='Enter') unlockOwner()" maxlength="8" placeholder="masukin pin" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-center tracking-widest text-base focus:outline-none focus:border-[#111111]" />
+        <button type="button" onclick="unlockOwner()" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold">
+          Masuk Menu Owner
+        </button>
+      </div>
+
+      <!-- Dashboard Owner -->
+      <div id="owner-dashboard" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+          <div>
+            <h2 class="text-lg font-bold">Dashboard Owner — Kedai Saka Coffee</h2>
+            <p class="text-xs text-gray-500">Jl.kusuma barat 1 Blok 3 No.1 • Toleransi telat 5 menit • Potongan telat terhitung otomatis di Owner • Izin potong 1 hari gaji</p>
+          </div>
+          <button type="button" onclick="lockOwner()" class="btn-outline px-3.5 py-2 rounded-lg text-xs font-semibold">
+            Kunci Halaman
+          </button>
+        </div>
+
+        <!-- Sub-Navigasi Owner Sejajar & Responsif -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <button type="button" onclick="switchOwnerTab('laporan-penjualan')" id="otab-laporan-penjualan" class="w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#111111] text-white text-center truncate">
+            Laporan Penjualan
+          </button>
+          <button type="button" onclick="switchOwnerTab('laporan-absensi')" id="otab-laporan-absensi" class="w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+            Laporan Absensi & Gaji
+          </button>
+          <button type="button" onclick="switchOwnerTab('kelola-karyawan')" id="otab-kelola-karyawan" class="w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+            Karyawan, Gaji & QR
+          </button>
+          <button type="button" onclick="switchOwnerTab('kelola-menu')" id="otab-kelola-menu" class="w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+            Kelola Menu
+          </button>
+          <button type="button" onclick="switchOwnerTab('pengaturan-toko')" id="otab-pengaturan-toko" class="col-span-2 sm:col-span-1 w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate">
+            Jam Buka, Libur & PIN
+          </button>
+        </div>
+
+        <!-- SUB-TAB 1: LAPORAN PENJUALAN -->
+        <div id="owner-panel-laporan-penjualan" class="space-y-4">
+          <div class="border border-gray-200 rounded-xl p-4 bg-white space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-xs font-semibold">Filter:</label>
+                <select id="sales-filter-mode" onchange="renderOwnerSales()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                  <option value="daily">Harian</option>
+                  <option value="monthly">Bulanan</option>
+                </select>
+                <input type="date" id="sales-filter-date" onchange="renderOwnerSales()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs" />
+                <input type="month" id="sales-filter-month" onchange="renderOwnerSales()" class="hidden border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs" />
+                <span id="sales-filter-day-caption" class="text-xs font-semibold text-gray-600"></span>
+              </div>
+              <div class="text-xs text-gray-500">
+                Total Transaksi: <strong id="owner-sales-count" class="text-[#111111]">0</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                <span class="text-[11px] font-semibold text-gray-500 uppercase">Total Tunai</span>
+                <p id="owner-sales-cash" class="text-base font-bold text-[#111111] mt-0.5">Rp 0</p>
+              </div>
+              <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                <span class="text-[11px] font-semibold text-gray-500 uppercase">Total QRIS</span>
+                <p id="owner-sales-qris" class="text-base font-bold text-[#111111] mt-0.5">Rp 0</p>
+              </div>
+              <div class="border border-gray-200 rounded-lg p-3 bg-[#111111] text-white">
+                <span class="text-[11px] font-semibold text-gray-300 uppercase">Total Omzet</span>
+                <p id="owner-sales-total" class="text-base font-bold text-white mt-0.5">Rp 0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left min-w-[820px]">
+                <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                  <tr>
+                    <th class="px-4 py-3">Hari & Tanggal</th>
+                    <th class="px-4 py-3">Jam</th>
+                    <th class="px-4 py-3">Atas Nama</th>
+                    <th class="px-4 py-3">Pesanan</th>
+                    <th class="px-4 py-3">Metode</th>
+                    <th class="px-4 py-3">Total</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-sales-tbody" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: LAPORAN ABSENSI & REKAP GAJI PER KARYAWAN -->
+        <div id="owner-panel-laporan-absensi" class="hidden space-y-6">
+          <div class="border border-gray-200 rounded-xl p-4 bg-white space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-xs font-semibold">Periode:</label>
+                <select id="att-filter-mode" onchange="renderOwnerAttendance()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                  <option value="monthly">Bulanan (Rekap Gaji)</option>
+                  <option value="daily">Harian</option>
+                </select>
+                <input type="month" id="att-filter-month" onchange="renderOwnerAttendance()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs" />
+                <input type="date" id="att-filter-date" onchange="renderOwnerAttendance()" class="hidden border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs" />
+                <select id="att-filter-employee" onchange="renderOwnerAttendance()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                  <option value="all">Semua Karyawan</option>
+                </select>
+              </div>
+              <p class="text-xs text-gray-500">Baris merah = terlambat. Potongan telat berlaku jika telat &ge; 5 menit. Izin = potong 1 hari gaji.</p>
+            </div>
+
+            <!-- Form Input Izin Karyawan -->
+            <div class="border-t border-gray-100 pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+              <div class="lg:col-span-3">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Karyawan Izin</label>
+                <select id="izin-employee-select" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs bg-white focus:outline-none focus:border-[#111111]"></select>
+              </div>
+              <div class="lg:col-span-3">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Tanggal Izin</label>
+                <input type="date" id="izin-date-input" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="lg:col-span-4">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Keterangan / Alasan Izin</label>
+                <input type="text" id="izin-reason-input" placeholder="Contoh: Sakit / Keperluan Keluarga" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="lg:col-span-2">
+                <button type="button" onclick="recordEmployeeLeave()" class="btn-primary w-full py-2 px-3 rounded-lg text-xs font-semibold">
+                  Catat Izin
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Container Tabel Terpisah Per Karyawan -->
+          <div id="per-employee-report-container" class="space-y-6"></div>
+        </div>
+
+        <!-- SUB-TAB 3: KELOLA KARYAWAN, GAJI, SHIFT & QR -->
+        <div id="owner-panel-kelola-karyawan" class="hidden space-y-6">
+          <div class="border border-gray-200 rounded-xl p-4 sm:p-5 bg-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Tambah Karyawan & Atur Gaji Bulanan</h3>
+              <span class="text-xs text-gray-500">Otomatis hitung rate per hari, jam, menit & detik</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <div class="lg:col-span-3">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Nama Karyawan</label>
+                <input type="text" id="emp-name-input" placeholder="Nama karyawan..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Kode Unik</label>
+                <input type="text" id="emp-code-input" placeholder="Otomatis" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="lg:col-span-3">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Gaji Bulanan (Rp)</label>
+                <input type="number" id="emp-salary-input" min="0" step="1000" placeholder="Contoh: 1000000" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Shift / Status</label>
+                <select id="emp-shift-input" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#111111]">
+                  <option value="1">Shift 1</option>
+                  <option value="2">Shift 2</option>
+                  <option value="off">Libur (Off)</option>
+                  <option value="izin">Izin</option>
+                </select>
+              </div>
+              <div class="lg:col-span-2">
+                <button type="button" onclick="addEmployee()" class="btn-primary w-full py-2 px-4 rounded-lg text-sm font-semibold">
+                  Tambah
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="employee-list-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch"></div>
+        </div>
+
+        <!-- SUB-TAB 4: KELOLA MENU -->
+        <div id="owner-panel-kelola-menu" class="hidden space-y-6">
+          <div class="border border-gray-200 rounded-xl p-4 sm:p-5 bg-white space-y-3">
+            <h3 class="text-sm font-bold">Tambah Menu Baru</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <input type="text" id="new-menu-name" placeholder="Nama Menu (contoh: Es Kopi Susu Saka)" class="sm:col-span-5 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+              <select id="new-menu-category" class="sm:col-span-3 border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#111111]">
+                <option value="Es Kopi">Es Kopi</option>
+                <option value="Kopi Panas">Kopi Panas</option>
+                <option value="Non Coffee">Non Coffee</option>
+                <option value="Makanan">Makanan</option>
+              </select>
+              <input type="number" id="new-menu-price" placeholder="Harga (contoh: 18000)" class="sm:col-span-2 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+              <button type="button" onclick="addMenu()" class="sm:col-span-2 btn-primary py-2 px-4 rounded-lg text-sm font-semibold">Tambah</button>
+            </div>
+          </div>
+
+          <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left min-w-[560px]">
+                <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                  <tr>
+                    <th class="px-4 py-3">Nama Menu</th>
+                    <th class="px-4 py-3">Kategori</th>
+                    <th class="px-4 py-3">Harga</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-menu-tbody" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 5: JAM BUKA/TUTUP, LIBUR TOKO, JAM SHIFT, PIN & BACKUP JSON -->
+        <div id="owner-panel-pengaturan-toko" class="hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <!-- Jam Operasional & Libur Toko -->
+            <div class="border border-gray-200 rounded-xl p-5 bg-white flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <h3 class="text-sm font-bold">Jam Buka/Tutup & Hari Libur Toko</h3>
+                <p class="text-xs text-gray-500">Mengatur status buka/tutup toko otomatis sesuai waktu Bekasi (WIB) serta hari libur mingguan maupun tanggal libur khusus.</p>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Jam Buka Toko</label>
+                    <input type="time" id="setting-store-open" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Jam Tutup Toko</label>
+                    <input type="time" id="setting-store-close" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-2">Hari Libur Rutin Mingguan</label>
+                  <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-xs">
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-1" value="1" class="accent-[#111111]" /> <span>Sen</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-2" value="2" class="accent-[#111111]" /> <span>Sel</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-3" value="3" class="accent-[#111111]" /> <span>Rab</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-4" value="4" class="accent-[#111111]" /> <span>Kam</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-5" value="5" class="accent-[#111111]" /> <span>Jum</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-6" value="6" class="accent-[#111111]" /> <span>Sab</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 border border-gray-300 rounded-lg py-2 px-1 cursor-pointer bg-gray-50">
+                      <input type="checkbox" id="holiday-day-0" value="0" class="accent-[#111111]" /> <span>Min</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <label class="block text-xs font-semibold text-gray-700">Tanggal Libur Khusus</label>
+                  <div class="flex gap-2">
+                    <input type="date" id="special-holiday-date" class="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
+                    <button type="button" onclick="addSpecialHoliday()" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-semibold">Tambah</button>
+                  </div>
+                  <div id="special-holidays-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+                </div>
+              </div>
+
+              <button type="button" onclick="saveStoreHoursAndHolidays()" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold mt-4">
+                Simpan Jam Buka/Tutup & Libur Toko
+              </button>
+            </div>
+
+            <!-- Jam Shift & Pembagi Hari Kerja -->
+            <div class="border border-gray-200 rounded-xl p-5 bg-white flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <h3 class="text-sm font-bold">Jam Shift & Dasar Hitung Upah</h3>
+                <p class="text-xs text-gray-500">Menentukan batas jam masuk tiap shift untuk deteksi telat (&ge; 5 menit kena potongan) serta jumlah hari kerja pembagi gaji bulanan.</p>
+
+                <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+                  <p class="text-xs font-bold uppercase tracking-wider text-[#111111]">Shift 1</p>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Jam Masuk</label>
+                      <input type="time" id="setting-shift1-start" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Jam Pulang</label>
+                      <input type="time" id="setting-shift1-end" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+                  <p class="text-xs font-bold uppercase tracking-wider text-[#111111]">Shift 2</p>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Jam Masuk</label>
+                      <input type="time" id="setting-shift2-start" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Jam Pulang</label>
+                      <input type="time" id="setting-shift2-end" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Jumlah Hari Kerja Per Bulan (Pembagi Gaji Bulanan)</label>
+                  <input type="number" id="setting-work-days" min="1" max="31" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" />
+                </div>
+              </div>
+
+              <button type="button" onclick="saveShiftHours()" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold mt-4">
+                Simpan Jam Shift & Hari Kerja
+              </button>
+            </div>
+          </div>
+
+          <!-- Atur Ulang PIN Owner -->
+          <div class="border border-gray-200 rounded-xl p-5 bg-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Atur Ulang PIN Owner</h3>
+              <span class="text-xs text-gray-500">PIN aktif: <strong id="current-pin-display">****</strong></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold mb-1">PIN Baru (4 - 8 Karakter)</label>
+                <input type="text" id="new-owner-pin" maxlength="8" placeholder="masukin pin baru" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold mb-1">Konfirmasi PIN Baru</label>
+                <input type="text" id="confirm-owner-pin" maxlength="8" placeholder="ulangin pin baru" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div class="sm:col-span-4 flex gap-2">
+                <button type="button" onclick="updateOwnerPin()" class="btn-primary flex-1 py-2 px-4 rounded-lg text-sm font-semibold">
+                  Simpan PIN
+                </button>
+                <button type="button" onclick="resetDefaultOwnerPin()" class="btn-outline px-3 py-2 rounded-lg text-xs font-semibold">
+                  Reset 1234
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Backup & Restore Data JSON (Pindah Device) -->
+          <div class="border border-gray-200 rounded-xl p-5 bg-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Backup & Import Data JSON (Pindah Device)</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Unduh seluruh data (menu, transaksi tunai/QRIS, absensi, karyawan & pengaturan) ke file <strong>.json</strong> lalu upload di device lain.</p>
+              </div>
+              <span id="json-data-stats" class="text-[11px] font-mono text-gray-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-lg">-</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pt-1">
+              <div class="md:col-span-4">
+                <button type="button" onclick="exportBackupJson()" class="btn-primary w-full py-2.5 px-4 rounded-lg text-sm font-semibold">
+                  Download Backup (.json)
+                </button>
+              </div>
+
+              <div class="md:col-span-8 flex flex-col sm:flex-row gap-2">
+                <input type="file" id="import-json-file" accept=".json,application/json" onchange="handleJsonFileSelected(event)" class="flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 file:mr-3 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#111111] file:text-white hover:file:bg-[#262626]" />
+                <button type="button" id="btn-import-json" onclick="importBackupJson()" disabled class="btn-outline px-4 py-2.5 rounded-lg text-sm font-semibold shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+                  Upload & Import JSON
+                </button>
+              </div>
+            </div>
+
+            <div id="json-import-preview" class="hidden text-xs p-3 rounded-lg border border-gray-200 bg-gray-50 space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Area Cetak Struk / Kartu QR -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    const STORE_ADDRESS = 'Jl.kusuma barat 1 Blok 3 No.1';
+    const TIMEZONE_BEKASI = 'Asia/Jakarta';
+    const HARI_INDO = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const MENU_CATEGORIES = ['Es Kopi', 'Kopi Panas', 'Non Coffee', 'Makanan'];
+    const PAYMENT_METHODS = ['Tunai', 'QRIS'];
+
+    const LOGO_SVG_STRING = `
+      <svg viewBox="0 0 240 240" width="60" height="60" style="display:block; margin:0 auto 6px; border-radius:50%;">
+        <circle cx="120" cy="120" r="110" fill="#ffffff" stroke="#111111" stroke-width="6" />
+        <text x="82" y="88" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22" fill="#111111" text-anchor="middle">Kedai</text>
+        <text x="118" y="138" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="56" fill="#111111" text-anchor="middle">Saka</text>
+        <g transform="translate(174, 96) rotate(24)">
+          <ellipse cx="0" cy="0" rx="11" ry="7" fill="#111111" />
+          <path d="M -9 0 Q 0 3 9 0" stroke="#ffffff" stroke-width="1.5" fill="none" />
+        </g>
+        <text x="120" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" letter-spacing="5" fill="#111111" text-anchor="middle">COFFEE</text>
+      </svg>
+    `;
+
+    // ==================== WAKTU BEKASI (WIB / Asia/Jakarta) ====================
+    function getBekasiParts(dateObj = new Date()) {
+      const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TIMEZONE_BEKASI,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        weekday: 'short',
+        hour12: false
+      });
+      const parts = formatter.formatToParts(dateObj);
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+
+      const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const dayIndex = weekdayMap[map.weekday] ?? dateObj.getDay();
+      const dateISO = `${map.year}-${map.month}-${map.day}`;
+      const hm = `${map.hour}:${map.minute}`;
+      const hms = `${map.hour}:${map.minute}:${map.second}`;
+
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: Number(map.hour),
+        minute: Number(map.minute),
+        second: Number(map.second),
+        dayIndex,
+        dayName: HARI_INDO[dayIndex],
+        dateISO,
+        hm,
+        hms
+      };
+    }
+
+    function getDayNameFromISO(dateISO) {
+      if (!dateISO) return '';
+      const [y, m, d] = dateISO.split('-').map(Number);
+      if (!y || !m || !d) return '';
+      const utcDate = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return HARI_INDO[utcDate.getUTCDay()];
+    }
+
+    function formatDayDate(dateISO) {
+      if (!dateISO) return '-';
+      const dayName = getDayNameFromISO(dateISO);
+      return dayName ? `${dayName}, ${dateISO}` : dateISO;
+    }
+
+    function getTodayISO() {
+      return getBekasiParts().dateISO;
+    }
+
+    function getCurrentTimeHM() {
+      return getBekasiParts().hm;
+    }
+
+    function getCurrentTimeHMS() {
+      return getBekasiParts().hms;
+    }
+
+    function timeToMinutes(hm) {
+      const [h, m] = String(hm || '00:00').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function timeToSeconds(hms) {
+      const parts = String(hms || '00:00:00').split(':').map(Number);
+      const h = parts[0] || 0;
+      const m = parts[1] || 0;
+      const s = parts[2] || 0;
+      return h * 3600 + m * 60 + s;
+    }
+
+    // ==================== STORAGE & STATE ====================
+    const STORAGE_KEYS = {
+      MENUS: 'saka_coffee_menus_v3',
+      EMPLOYEES: 'saka_coffee_employees_v2',
+      ORDERS: 'saka_coffee_orders_v3',
+      ATTENDANCE: 'saka_coffee_attendance_v2',
+      SETTINGS: 'saka_coffee_settings_v2'
+    };
+
+    const defaultMenus = [
+      { id: 'm1', name: 'Es Kopi Susu Saka', category: 'Es Kopi', price: 18000 },
+      { id: 'm2', name: 'Es Americano', category: 'Es Kopi', price: 16000 },
+      { id: 'm3', name: 'Kopi Tubruk Panas', category: 'Kopi Panas', price: 14000 },
+      { id: 'm4', name: 'Caffe Latte Panas', category: 'Kopi Panas', price: 20000 },
+      { id: 'm5', name: 'Matcha Latte', category: 'Non Coffee', price: 22000 },
+      { id: 'm6', name: 'Chocolate Signature', category: 'Non Coffee', price: 20000 },
+      { id: 'm7', name: 'Croissant Butter', category: 'Makanan', price: 18000 },
+      { id: 'm8', name: 'Rice Bowl Ayam', category: 'Makanan', price: 24000 }
+    ];
+
+    const defaultEmployees = [
+      { id: 'e1', name: 'Raka', code: 'SAKA-01', shift: '1', monthlySalary: 1000000, leaveReason: '' },
+      { id: 'e2', name: 'Dina', code: 'SAKA-02', shift: '2', monthlySalary: 1000000, leaveReason: '' }
+    ];
+
+    const defaultSettings = {
+      storeOpen: '09:00',
+      storeClose: '23:00',
+      weeklyHolidays: [0],
+      specialHolidays: [],
+      shift1Start: '09:00',
+      shift1End: '16:00',
+      shift2Start: '16:00',
+      shift2End: '23:00',
+      workDaysPerMonth: 30,
+      ownerPin: '1234'
+    };
+
+    function normalizeCategory(cat) {
+      if (MENU_CATEGORIES.includes(cat)) return cat;
+      return 'Es Kopi';
+    }
+
+    function normalizePaymentMethod(method) {
+      if (!method) return 'Tunai';
+      const upper = String(method).trim().toUpperCase();
+      if (upper === 'QRIS') return 'QRIS';
+      return 'Tunai';
+    }
+
+    function sanitizeMenusData(raw) {
+      if (!Array.isArray(raw)) return defaultMenus.map(m => ({ ...m }));
+      return raw.filter(m => m && m.name).map((m, idx) => ({
+        id: String(m.id || ('m-' + Date.now() + '-' + idx)),
+        name: String(m.name).trim(),
+        category: normalizeCategory(m.category),
+        price: Math.max(0, Number(m.price || 0))
+      }));
+    }
+
+    function sanitizeEmployeesData(raw) {
+      if (!Array.isArray(raw)) return defaultEmployees.map(e => ({ ...e }));
+      return raw.filter(e => e && e.name && e.code).map((e, idx) => ({
+        id: String(e.id || ('emp-' + Date.now() + '-' + idx)),
+        name: String(e.name).trim(),
+        code: String(e.code).trim().toUpperCase(),
+        shift: ['1', '2', 'off', 'izin'].includes(String(e.shift)) ? String(e.shift) : '1',
+        monthlySalary: Math.max(0, Number(e.monthlySalary ?? 1000000)),
+        leaveReason: String(e.leaveReason || '')
+      }));
+    }
+
+    function sanitizeOrdersData(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(o => o && o.date).map((o, idx) => ({
+        id: String(o.id || ('ORD-' + Date.now() + '-' + idx)),
+        date: String(o.date),
+        time: String(o.time || '00:00:00'),
+        customer: String(o.customer || 'Pelanggan'),
+        items: Array.isArray(o.items) ? o.items.map(i => ({
+          id: String(i.id || ''),
+          name: String(i.name || 'Menu'),
+          category: normalizeCategory(i.category),
+          price: Math.max(0, Number(i.price || 0)),
+          qty: Math.max(1, Number(i.qty || 1))
+        })) : [],
+        paymentMethod: normalizePaymentMethod(o.paymentMethod),
+        total: Math.max(0, Number(o.total || 0)),
+        cash: Math.max(0, Number(o.cash || 0)),
+        change: Math.max(0, Number(o.change || 0))
+      }));
+    }
+
+    function sanitizeAttendanceData(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(a => a && a.date && (a.name || a.code)).map((a, idx) => ({
+        id: String(a.id || ('ATT-' + Date.now() + '-' + idx)),
+        employeeId: String(a.employeeId || ''),
+        name: String(a.name || 'Karyawan'),
+        code: String(a.code || '').toUpperCase(),
+        shift: ['1', '2', 'izin'].includes(String(a.shift)) ? String(a.shift) : '1',
+        type: a.type === 'izin' || a.shift === 'izin' ? 'izin' : 'hadir',
+        date: String(a.date),
+        clockIn: String(a.clockIn || '-'),
+        clockOut: String(a.clockOut || '-'),
+        lateSeconds: Math.max(0, Number(a.lateSeconds ?? (Number(a.lateMinutes || 0) * 60))),
+        lateMinutes: Math.max(0, Number(a.lateMinutes || 0)),
+        reason: String(a.reason || '')
+      }));
+    }
+
+    function sanitizeSettingsData(raw) {
+      const s = raw && typeof raw === 'object' ? raw : {};
+      return {
+        storeOpen: String(s.storeOpen || defaultSettings.storeOpen),
+        storeClose: String(s.storeClose || defaultSettings.storeClose),
+        weeklyHolidays: Array.isArray(s.weeklyHolidays) ? s.weeklyHolidays.map(Number).filter(n => n >= 0 && n <= 6) : [...defaultSettings.weeklyHolidays],
+        specialHolidays: Array.isArray(s.specialHolidays) ? s.specialHolidays.map(String) : [],
+        shift1Start: String(s.shift1Start || defaultSettings.shift1Start),
+        shift1End: String(s.shift1End || defaultSettings.shift1End),
+        shift2Start: String(s.shift2Start || defaultSettings.shift2Start),
+        shift2End: String(s.shift2End || defaultSettings.shift2End),
+        workDaysPerMonth: Math.max(1, Math.min(31, Number(s.workDaysPerMonth || 30))),
+        ownerPin: String(s.ownerPin || defaultSettings.ownerPin)
+      };
+    }
+
+    let menus = sanitizeMenusData(JSON.parse(localStorage.getItem(STORAGE_KEYS.MENUS)));
+    let employees = sanitizeEmployeesData(JSON.parse(localStorage.getItem(STORAGE_KEYS.EMPLOYEES)));
+    let orders = sanitizeOrdersData(JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)));
+    let attendance = sanitizeAttendanceData(JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE)));
+    let settings = sanitizeSettingsData(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)));
+
+    let activeMenuCategory = 'Semua';
+    let selectedPaymentMethod = 'Tunai';
+    let cart = [];
+    let html5QrScanner = null;
+    let isScannerRunning = false;
+    let pendingImportedPayload = null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEYS.MENUS, JSON.stringify(menus));
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(employees));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendance));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      updateJsonStatsBadge();
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(Number(num || 0)).toLocaleString('id-ID');
+    }
+
+    // ==================== BACKUP & IMPORT JSON ====================
+    function updateJsonStatsBadge() {
+      const badge = document.getElementById('json-data-stats');
+      if (!badge) return;
+      badge.textContent = `${orders.length} Transaksi • ${attendance.length} Absensi • ${employees.length} Karyawan • ${menus.length} Menu`;
+    }
+
+    function exportBackupJson() {
+      const p = getBekasiParts();
+      const payload = {
+        app: 'Kedai Saka Coffee',
+        address: STORE_ADDRESS,
+        version: 1,
+        exportedAtWIB: `${p.dateISO} ${p.hms}`,
+        data: {
+          menus,
+          employees,
+          orders,
+          attendance,
+          settings
+        }
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kedai-saka-coffee-backup-${p.dateISO}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function extractBackupDataset(parsed) {
+      if (!parsed || typeof parsed !== 'object') return null;
+      const src = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+      const hasAnyField =
+        Array.isArray(src.menus) ||
+        Array.isArray(src.employees) ||
+        Array.isArray(src.orders) ||
+        Array.isArray(src.attendance) ||
+        (src.settings && typeof src.settings === 'object');
+      if (!hasAnyField) return null;
+      return src;
+    }
+
+    function handleJsonFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      const previewBox = document.getElementById('json-import-preview');
+      const importBtn = document.getElementById('btn-import-json');
+
+      pendingImportedPayload = null;
+      if (importBtn) importBtn.disabled = true;
+
+      if (!file) {
+        if (previewBox) previewBox.classList.add('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          const src = extractBackupDataset(parsed);
+          if (!src) {
+            throw new Error('Format isi JSON tidak sesuai dengan struktur data Kedai Saka Coffee.');
+          }
+
+          const mCount = Array.isArray(src.menus) ? src.menus.length : 0;
+          const eCount = Array.isArray(src.employees) ? src.employees.length : 0;
+          const oCount = Array.isArray(src.orders) ? src.orders.length : 0;
+          const aCount = Array.isArray(src.attendance) ? src.attendance.length : 0;
+
+          pendingImportedPayload = src;
+          if (importBtn) importBtn.disabled = false;
+          if (previewBox) {
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = `
+              <p class="font-bold text-[#111111]">File siap diimport: <span class="font-mono">${file.name}</span></p>
+              <p class="text-gray-600">Isi data: <strong>${oCount}</strong> transaksi, <strong>${aCount}</strong> absensi/izin, <strong>${eCount}</strong> karyawan, <strong>${mCount}</strong> menu${parsed.exportedAtWIB ? ` • Exported: ${parsed.exportedAtWIB} WIB` : ''}.</p>
+            `;
+          }
+        } catch (err) {
+          if (previewBox) {
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = `<p class="font-semibold text-red-700">Gagal membaca file JSON: ${err.message}</p>`;
+          }
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function importBackupJson() {
+      if (!pendingImportedPayload) {
+        alert('Pilih file .json terlebih dahulu.');
+        return;
+      }
+      if (!confirm('Import JSON akan menimpa data di browser perangkat ini dengan data dari file backup. Lanjutkan?')) {
+        return;
+      }
+
+      const src = pendingImportedPayload;
+      if (Array.isArray(src.menus)) menus = sanitizeMenusData(src.menus);
+      if (Array.isArray(src.employees)) employees = sanitizeEmployeesData(src.employees);
+      if (Array.isArray(src.orders)) orders = sanitizeOrdersData(src.orders);
+      if (Array.isArray(src.attendance)) attendance = sanitizeAttendanceData(src.attendance);
+      if (src.settings && typeof src.settings === 'object') settings = sanitizeSettingsData(src.settings);
+
+      cart = [];
+      saveData();
+      loadStoreSettings();
+      refreshScheduleDisplays();
+      updateClockAndStoreStatus();
+      renderMenuGrid();
+      renderCart();
+      updateDailyOrderSummary();
+      renderTodayAttendance();
+      populateAttendanceEmployeeDropdowns();
+      renderOwnerSales();
+      renderOwnerAttendance();
+      renderEmployeeCards();
+      renderOwnerMenuTable();
+
+      pendingImportedPayload = null;
+      const fileInput = document.getElementById('import-json-file');
+      if (fileInput) fileInput.value = '';
+      const importBtn = document.getElementById('btn-import-json');
+      if (importBtn) importBtn.disabled = true;
+      const previewBox = document.getElementById('json-import-preview');
+      if (previewBox) {
+        previewBox.classList.remove('hidden');
+        previewBox.innerHTML = '<p class="font-semibold text-[#111111]">Data JSON berhasil diimport ke perangkat ini.</p>';
+      }
+    }
+
+    // ==================== STATUS TOKO & JAM REALTIME ====================
+    function isStoreHolidayOnDate(dateISO) {
+      if (settings.specialHolidays.includes(dateISO)) return true;
+      const dayName = getDayNameFromISO(dateISO);
+      const idx = HARI_INDO.indexOf(dayName);
+      return idx !== -1 && settings.weeklyHolidays.includes(idx);
+    }
+
+    function getStoreStatusInfo() {
+      const p = getBekasiParts();
+      if (isStoreHolidayOnDate(p.dateISO)) {
+        return { label: 'LIBUR TOKO', isOpen: false };
+      }
+      const nowM = p.hour * 60 + p.minute;
+      const openM = timeToMinutes(settings.storeOpen);
+      const closeM = timeToMinutes(settings.storeClose);
+
+      let isWithinHours = false;
+      if (closeM >= openM) {
+        isWithinHours = nowM >= openM && nowM <= closeM;
+      } else {
+        isWithinHours = nowM >= openM || nowM <= closeM;
+      }
+
+      if (!isWithinHours) {
+        return { label: 'TUTUP', isOpen: false };
+      }
+      return { label: 'BUKA', isOpen: true };
+    }
+
+    function updateClockAndStoreStatus() {
+      const p = getBekasiParts();
+      const formattedDate = `${p.dayName}, ${p.day} ${new Intl.DateTimeFormat('id-ID', { timeZone: TIMEZONE_BEKASI, month: 'long', year: 'numeric' }).format(new Date())}`;
+
+      const dateEl = document.getElementById('live-day-date');
+      const clockEl = document.getElementById('live-clock-wib');
+      if (dateEl) dateEl.textContent = formattedDate;
+      if (clockEl) clockEl.textContent = p.hms;
+
+      const absClock = document.getElementById('absensi-live-clock');
+      const absDate = document.getElementById('absensi-live-date');
+      if (absClock) absClock.textContent = p.hms + ' WIB';
+      if (absDate) absDate.textContent = formatDayDate(p.dateISO);
+
+      const st = getStoreStatusInfo();
+      const badgeDesk = document.getElementById('store-status-badge');
+      const badgeMob = document.getElementById('store-status-badge-mobile');
+      const absPill = document.getElementById('absensi-store-status-pill');
+
+      if (badgeDesk) {
+        badgeDesk.textContent = st.label;
+        badgeDesk.className = st.isOpen
+          ? 'hidden lg:inline-flex px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#111111] text-white shrink-0'
+          : 'hidden lg:inline-flex px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-[#111111] border border-[#111111] shrink-0';
+      }
+      if (badgeMob) {
+        badgeMob.textContent = st.label;
+        badgeMob.className = st.isOpen
+          ? 'lg:hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#111111] text-white shrink-0'
+          : 'lg:hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-[#111111] border border-[#111111] shrink-0';
+      }
+      if (absPill) {
+        absPill.textContent = st.label;
+        absPill.className = st.isOpen
+          ? 'px-2.5 py-0.5 rounded text-xs font-bold bg-[#111111] text-white'
+          : 'px-2.5 py-0.5 rounded text-xs font-bold bg-white text-[#111111] border border-[#111111]';
+      }
+    }
+
+    function refreshScheduleDisplays() {
+      const storeHoursEl = document.getElementById('display-store-hours');
+      const s1El = document.getElementById('display-shift1-time');
+      const s2El = document.getElementById('display-shift2-time');
+      if (storeHoursEl) storeHoursEl.textContent = `${settings.storeOpen} - ${settings.storeClose}`;
+      if (s1El) s1El.textContent = `${settings.shift1Start} - ${settings.shift1End}`;
+      if (s2El) s2El.textContent = `${settings.shift2Start} - ${settings.shift2End}`;
+    }
+
+    // ==================== PERHITUNGAN GAJI & POTONGAN ====================
+    function getShiftSchedule(shiftVal) {
+      if (shiftVal === '2') {
+        return { start: settings.shift2Start, end: settings.shift2End, label: 'Shift 2' };
+      }
+      return { start: settings.shift1Start, end: settings.shift1End, label: 'Shift 1' };
+    }
+
+    function getShiftHoursDuration(shiftVal) {
+      const sched = getShiftSchedule(shiftVal);
+      let startM = timeToMinutes(sched.start);
+      let endM = timeToMinutes(sched.end);
+      if (endM <= startM) endM += 24 * 60;
+      const diffHours = (endM - startM) / 60;
+      return diffHours > 0 ? diffHours : 7;
+    }
+
+    function calculateSalaryRates(monthlySalary, shiftVal) {
+      const salary = Math.max(0, Number(monthlySalary || 0));
+      const workDays = Math.max(1, Number(settings.workDaysPerMonth || 30));
+      const shiftHours = getShiftHoursDuration(shiftVal);
+
+      const daily = salary / workDays;
+      const hourly = daily / shiftHours;
+      const perMinute = hourly / 60;
+      const perSecond = perMinute / 60;
+
+      return {
+        monthly: salary,
+        daily,
+        hourly,
+        perMinute,
+        perSecond,
+        workDays,
+        shiftHours
+      };
+    }
+
+    function formatDurationMinutesSeconds(totalSeconds) {
+      const sec = Math.max(0, Math.round(Number(totalSeconds || 0)));
+      const mins = Math.floor(sec / 60);
+      const remSec = sec % 60;
+      if (mins === 0) return `${remSec} detik`;
+      if (remSec === 0) return `${mins} menit`;
+      return `${mins} menit ${remSec} detik`;
+    }
+
+    function calculateLateDeduction(lateSeconds, monthlySalary, shiftVal) {
+      const sec = Math.max(0, Number(lateSeconds || 0));
+      const toleranceSeconds = 5 * 60;
+      const rates = calculateSalaryRates(monthlySalary, shiftVal);
+
+      if (sec < toleranceSeconds) {
+        return {
+          isLate: sec > 0,
+          withinTolerance: true,
+          deduction: 0,
+          rates
+        };
+      }
+
+      const deduction = sec * rates.perSecond;
+      return {
+        isLate: true,
+        withinTolerance: false,
+        deduction,
+        rates
+      };
+    }
+
+    // ==================== NAVIGASI HALAMAN ====================
+    function switchPage(page) {
+      ['penjualan', 'absensi', 'owner'].forEach(p => {
+        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+        const btn = document.getElementById('nav-' + p);
+        if (p === page) {
+          btn.className = 'w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#111111] text-white text-center truncate';
+        } else {
+          btn.className = 'w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate';
+        }
+      });
+
+      if (page === 'penjualan') {
+        renderMenuGrid();
+        updateDailyOrderSummary();
+      } else if (page === 'absensi') {
+        renderTodayAttendance();
+        refreshScheduleDisplays();
+      } else if (page === 'owner') {
+        initOwnerFilters();
+        if (!document.getElementById('owner-dashboard').classList.contains('hidden')) {
+          renderOwnerSales();
+          renderOwnerAttendance();
+          renderEmployeeCards();
+          renderOwnerMenuTable();
+          updateJsonStatsBadge();
+        }
+      }
+    }
+
+    // ==================== PAGE 1: PENJUALAN ====================
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = normalizePaymentMethod(method);
+      PAYMENT_METHODS.forEach(m => {
+        const btn = document.getElementById('pay-btn-' + m);
+        if (!btn) return;
+        if (m === selectedPaymentMethod) {
+          btn.className = 'w-full py-2 px-3 rounded-lg text-xs font-semibold bg-[#111111] text-white text-center';
+        } else {
+          btn.className = 'w-full py-2 px-3 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center';
+        }
+      });
+
+      const labelEl = document.getElementById('cart-payment-method-label');
+      const cashFields = document.getElementById('cash-payment-fields');
+      const qrisNote = document.getElementById('qris-payment-note');
+      const cashInput = document.getElementById('cash-input');
+
+      if (labelEl) labelEl.textContent = selectedPaymentMethod;
+      if (selectedPaymentMethod === 'QRIS') {
+        if (cashInput) cashInput.value = '';
+        if (cashFields) cashFields.classList.add('hidden');
+        if (qrisNote) qrisNote.classList.remove('hidden');
+      } else {
+        if (cashFields) cashFields.classList.remove('hidden');
+        if (qrisNote) qrisNote.classList.add('hidden');
+      }
+      updateChange();
+    }
+
+    function selectMenuCategory(category) {
+      activeMenuCategory = category;
+      ['Semua', ...MENU_CATEGORIES].forEach(cat => {
+        const btn = document.getElementById('cat-btn-' + cat);
+        if (!btn) return;
+        const extraCol = cat === 'Makanan' ? 'col-span-2 sm:col-span-1 ' : '';
+        if (cat === category) {
+          btn.className = `${extraCol}w-full px-3 py-2 rounded-lg text-xs font-semibold bg-[#111111] text-white text-center truncate`;
+        } else {
+          btn.className = `${extraCol}w-full px-3 py-2 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate`;
+        }
+      });
+      renderMenuGrid();
+    }
+
+    function updateDailyOrderSummary() {
+      const today = getTodayISO();
+      const dayLabel = formatDayDate(today);
+      const todayOrders = orders.filter(o => o.date === today);
+
+      const totalCash = todayOrders
+        .filter(o => normalizePaymentMethod(o.paymentMethod) === 'Tunai')
+        .reduce((sum, o) => sum + o.total, 0);
+      const totalQris = todayOrders
+        .filter(o => normalizePaymentMethod(o.paymentMethod) === 'QRIS')
+        .reduce((sum, o) => sum + o.total, 0);
+      const totalRev = totalCash + totalQris;
+
+      document.getElementById('daily-order-count').textContent = todayOrders.length;
+      document.getElementById('daily-cash-revenue').textContent = formatRupiah(totalCash);
+      document.getElementById('daily-qris-revenue').textContent = formatRupiah(totalQris);
+      document.getElementById('daily-revenue').textContent = formatRupiah(totalRev);
+      document.getElementById('daily-order-day-label').textContent = dayLabel;
+      document.getElementById('daily-revenue-day-label').textContent = dayLabel;
+      renderTodayOrdersTable();
+    }
+
+    function toggleTodayOrdersModal() {
+      document.getElementById('today-orders-panel').classList.toggle('hidden');
+      renderTodayOrdersTable();
+    }
+
+    function renderTodayOrdersTable() {
+      const today = getTodayISO();
+      const todayOrders = orders.filter(o => o.date === today);
+      const tbody = document.getElementById('today-orders-tbody');
+      if (!tbody) return;
+
+      if (todayOrders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-gray-400">Belum ada pesanan terjual hari ini</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = todayOrders.map(o => {
+        const pay = normalizePaymentMethod(o.paymentMethod);
+        const payBadge = pay === 'QRIS'
+          ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#111111] text-white">QRIS</span>'
+          : '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-[#111111] border border-gray-300">Tunai</span>';
+
+        return `
+          <tr>
+            <td class="px-4 py-2.5 text-xs font-medium whitespace-nowrap">${formatDayDate(o.date)}</td>
+            <td class="px-4 py-2.5 text-xs font-mono whitespace-nowrap">${o.time}</td>
+            <td class="px-4 py-2.5 font-medium">${o.customer}</td>
+            <td class="px-4 py-2.5 text-xs text-gray-600">${o.items.map(i => `${i.name} (${i.qty})`).join(', ')}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap">${payBadge}</td>
+            <td class="px-4 py-2.5 font-semibold whitespace-nowrap">${formatRupiah(o.total)}</td>
+            <td class="px-4 py-2.5 text-right">
+              <button type="button" onclick="deleteOrderById('${o.id}')" class="btn-outline px-2.5 py-1 rounded text-xs text-red-600 font-medium">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteOrderById(orderId) {
+      if (!confirm('Hapus transaksi penjualan ini?')) return;
+      orders = orders.filter(o => o.id !== orderId);
+      saveData();
+      updateDailyOrderSummary();
+      if (!document.getElementById('owner-dashboard').classList.contains('hidden')) {
+        renderOwnerSales();
+      }
+    }
+
+    function resetTodayOrders() {
+      const today = getTodayISO();
+      const count = orders.filter(o => o.date === today).length;
+      if (count === 0) {
+        alert('Belum ada data penjualan hari ini.');
+        return;
+      }
+      if (!confirm(`Hapus semua (${count}) transaksi penjualan hari ini (${formatDayDate(today)})?`)) return;
+      orders = orders.filter(o => o.date !== today);
+      saveData();
+      updateDailyOrderSummary();
+    }
+
+    function renderMenuGrid() {
+      const query = (document.getElementById('search-menu').value || '').toLowerCase();
+      const grid = document.getElementById('menu-grid');
+      const filtered = menus.filter(m => {
+        const matchCat = activeMenuCategory === 'Semua' || normalizeCategory(m.category) === activeMenuCategory;
+        const matchSearch = m.name.toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p class="col-span-full text-sm text-gray-400 py-8 text-center">Menu tidak ditemukan</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const cat = normalizeCategory(item.category);
+        return `
+          <button type="button" onclick="addToCart('${item.id}')" class="text-left border border-gray-200 hover:border-[#111111] rounded-xl p-4 bg-white transition flex flex-col justify-between min-h-[104px]">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600 mb-1.5">${cat}</span>
+              <p class="font-semibold text-sm text-[#111111] leading-snug">${item.name}</p>
+            </div>
+            <span class="text-xs font-bold text-[#111111] mt-3">${formatRupiah(item.price)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function addToCart(menuId) {
+      const menu = menus.find(m => m.id === menuId);
+      if (!menu) return;
+      const existing = cart.find(c => c.id === menuId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: menu.id, name: menu.name, category: normalizeCategory(menu.category), price: menu.price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateCartQty(menuId, delta) {
+      const idx = cart.findIndex(c => c.id === menuId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById('customer-name').value = '';
+      document.getElementById('cash-input').value = '';
+      selectPaymentMethod('Tunai');
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-center py-6 text-xs">Belum ada menu dipilih</p>';
+        document.getElementById('cart-total-qty').textContent = '0 item';
+        document.getElementById('cart-total-price').textContent = 'Rp 0';
+        updateChange();
+        return;
+      }
+
+      let totalQty = 0;
+      let totalPrice = 0;
+
+      container.innerHTML = cart.map(item => {
+        const sub = item.price * item.qty;
+        totalQty += item.qty;
+        totalPrice += sub;
+        return `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-xs truncate">${item.name}</p>
+              <p class="text-[11px] text-gray-500">${formatRupiah(item.price)} x ${item.qty}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded border border-gray-300 text-xs font-bold hover:border-[#111111]">-</button>
+              <span class="text-xs font-semibold w-4 text-center">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded border border-gray-300 text-xs font-bold hover:border-[#111111]">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cart-total-qty').textContent = `${totalQty} item`;
+      document.getElementById('cart-total-price').textContent = formatRupiah(totalPrice);
+      updateChange();
+    }
+
+    function updateChange() {
+      if (selectedPaymentMethod === 'QRIS') {
+        document.getElementById('cash-change').textContent = 'Rp 0';
+        return;
+      }
+      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const cash = Number(document.getElementById('cash-input').value || 0);
+      const change = cash - total;
+      document.getElementById('cash-change').textContent = cash > 0 ? formatRupiah(Math.max(0, change)) : 'Rp 0';
+    }
+
+    function printBrowserReceipt(order) {
+      const pay = normalizePaymentMethod(order.paymentMethod);
+      const area = document.getElementById('print-area');
+      area.classList.remove('hidden');
+      area.innerHTML = `
+        <div style="font-family: monospace; max-width: 280px; margin: 0 auto; font-size: 12px; color: #000;">
+          <div style="text-align: center; margin-bottom: 6px;">
+            ${LOGO_SVG_STRING}
+            <div style="font-weight: bold; font-size: 15px;">KEDAI SAKA COFFEE</div>
+            <div style="font-size: 10px; margin-top: 2px;">${STORE_ADDRESS}</div>
+          </div>
+          <div style="border-bottom: 1px dashed #000; margin: 6px 0;"></div>
+          <div>Atas Nama : <strong>${order.customer}</strong></div>
+          <div>Hari/Tgl  : ${formatDayDate(order.date)}</div>
+          <div>Jam (WIB) : ${order.time}</div>
+          <div>Pembayaran: <strong>${pay}</strong></div>
+          <div style="border-bottom: 1px dashed #000; margin: 6px 0;"></div>
+          ${order.items.map(i => `
+            <div style="margin-bottom: 4px;">
+              <div>${i.name}</div>
+              <div style="display:flex; justify-content:space-between;">
+                <span>${i.qty} x ${i.price.toLocaleString('id-ID')}</span>
+                <span>${(i.qty * i.price).toLocaleString('id-ID')}</span>
+              </div>
+            </div>
+          `).join('')}
+          <div style="border-bottom: 1px dashed #000; margin: 6px 0;"></div>
+          <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px;">
+            <span>TOTAL (${pay})</span>
+            <span>Rp ${order.total.toLocaleString('id-ID')}</span>
+          </div>
+          ${pay === 'Tunai' && order.cash > 0 ? `
+            <div style="display:flex; justify-content:space-between;">
+              <span>Tunai</span>
+              <span>Rp ${order.cash.toLocaleString('id-ID')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>Kembalian</span>
+              <span>Rp ${order.change.toLocaleString('id-ID')}</span>
+            </div>
+          ` : ''}
+          <div style="border-bottom: 1px dashed #000; margin: 8px 0;"></div>
+          <div style="text-align:center;">Terima Kasih</div>
+        </div>
+      `;
+      window.print();
+      area.classList.add('hidden');
+    }
+
+    function checkoutOrder(withPrint) {
+      if (cart.length === 0) {
+        alert('Pilih minimal 1 menu terlebih dahulu.');
+        return;
+      }
+      const p = getBekasiParts();
+      const customerInput = document.getElementById('customer-name').value.trim();
+      const customerName = customerInput || 'Pelanggan #' + (orders.filter(o => o.date === p.dateISO).length + 1);
+      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const paymentMethod = normalizePaymentMethod(selectedPaymentMethod);
+      const cash = paymentMethod === 'Tunai' ? Number(document.getElementById('cash-input').value || 0) : 0;
+      const change = paymentMethod === 'Tunai' && cash > 0 ? Math.max(0, cash - total) : 0;
+
+      const newOrder = {
+        id: 'ORD-' + Date.now(),
+        date: p.dateISO,
+        time: p.hms,
+        customer: customerName,
+        items: JSON.parse(JSON.stringify(cart)),
+        paymentMethod,
+        total,
+        cash,
+        change
+      };
+
+      orders.unshift(newOrder);
+      saveData();
+      updateDailyOrderSummary();
+      if (!document.getElementById('owner-dashboard').classList.contains('hidden')) {
+        renderOwnerSales();
+      }
+
+      if (withPrint) {
+        printBrowserReceipt(newOrder);
+      }
+
+      clearCart();
+    }
+
+    // ==================== PAGE 2: ABSENSI ====================
+    function showAttendanceFeedback(type, message) {
+      const feedback = document.getElementById('attendance-feedback');
+      if (type === 'error') {
+        feedback.className = 'text-xs p-3 rounded-lg border border-red-300 bg-red-50 text-red-700 block';
+      } else {
+        feedback.className = 'text-xs p-3 rounded-lg border border-gray-300 bg-gray-50 text-[#111111] block';
+      }
+      feedback.textContent = message;
+    }
+
+    function syncEmployeeLeaveAttendance(emp, dateISO, reason) {
+      const cleanReason = (reason || 'Izin').trim();
+      const existingIdx = attendance.findIndex(a => a.employeeId === emp.id && a.date === dateISO);
+      const leaveRecord = {
+        id: existingIdx !== -1 ? attendance[existingIdx].id : 'ATT-IZIN-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+        employeeId: emp.id,
+        name: emp.name,
+        code: emp.code,
+        shift: 'izin',
+        type: 'izin',
+        date: dateISO,
+        clockIn: '-',
+        clockOut: '-',
+        lateSeconds: 0,
+        lateMinutes: 0,
+        reason: cleanReason
+      };
+
+      if (existingIdx !== -1) {
+        attendance[existingIdx] = leaveRecord;
+      } else {
+        attendance.unshift(leaveRecord);
+      }
+    }
+
+    function processAttendance(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      if (!code) return;
+
+      const emp = employees.find(e => e.code.toUpperCase() === code);
+      if (!emp) {
+        showAttendanceFeedback('error', `Kode "${code}" tidak terdaftar.`);
+        return;
+      }
+
+      const p = getBekasiParts();
+      const today = p.dateISO;
+      const nowHMS = p.hms;
+      const nowHM = p.hm;
+      const nowMins = p.hour * 60 + p.minute;
+
+      const leaveToday = attendance.find(a => a.employeeId === emp.id && a.date === today && a.type === 'izin');
+      if (emp.shift === 'izin' || leaveToday) {
+        const ket = (leaveToday && leaveToday.reason) || emp.leaveReason || 'Izin';
+        showAttendanceFeedback('error', `${emp.name} tercatat IZIN hari ini (${formatDayDate(today)}) — Keterangan: ${ket}.`);
+        return;
+      }
+
+      if (emp.shift === 'off') {
+        showAttendanceFeedback('error', `${emp.name} dijadwalkan LIBUR (Off) di Menu Owner.`);
+        return;
+      }
+
+      const assignedShift = emp.shift === '2' ? '2' : '1';
+      const sched = getShiftSchedule(assignedShift);
+      const shiftStartMins = timeToMinutes(sched.start);
+
+      const existing = attendance.find(
+        a => a.employeeId === emp.id && a.date === today && a.type !== 'izin' && (a.shift || '1') === assignedShift
+      );
+
+      if (!existing) {
+        const earliestCheckIn = shiftStartMins - 60;
+        if (nowMins < earliestCheckIn) {
+          const openH = String(Math.floor(Math.max(0, earliestCheckIn) / 60)).padStart(2, '0');
+          const openM = String(Math.max(0, earliestCheckIn) % 60).padStart(2, '0');
+          showAttendanceFeedback(
+            'error',
+            `${emp.name} terdaftar di ${sched.label} (${sched.start} - ${sched.end}). Absen masuk baru dibuka mulai pukul ${openH}:${openM} WIB.`
+          );
+          return;
+        }
+
+        const nowSec = timeToSeconds(nowHMS);
+        const startSec = timeToSeconds(sched.start + ':00');
+        const lateSec = Math.max(0, nowSec - startSec);
+        const lateMinsRounded = Math.ceil(lateSec / 60);
+
+        attendance.unshift({
+          id: 'ATT-' + Date.now(),
+          employeeId: emp.id,
+          name: emp.name,
+          code: emp.code,
+          shift: assignedShift,
+          type: 'hadir',
+          date: today,
+          clockIn: nowHMS,
+          clockOut: '-',
+          lateSeconds: lateSec,
+          lateMinutes: lateMinsRounded,
+          reason: ''
+        });
+        saveData();
+        renderTodayAttendance();
+
+        if (lateSec > 0) {
+          showAttendanceFeedback(
+            'error',
+            `${emp.name} (${sched.label}) Absen Masuk pukul ${nowHMS} WIB — TELAT ${formatDurationMinutesSeconds(lateSec)}.`
+          );
+        } else {
+          showAttendanceFeedback(
+            'ok',
+            `${emp.name} (${sched.label}) berhasil Absen Masuk pukul ${nowHMS} WIB — Tepat Waktu.`
+          );
+        }
+      } else if (existing.clockOut === '-') {
+        existing.clockOut = nowHMS;
+        saveData();
+        renderTodayAttendance();
+        showAttendanceFeedback(
+          'ok',
+          `${emp.name} (${sched.label}) berhasil Absen Pulang pukul ${nowHM} WIB.`
+        );
+      } else {
+        showAttendanceFeedback(
+          'ok',
+          `${emp.name} (${sched.label}) sudah menyelesaikan absensi masuk & pulang hari ini.`
+        );
+      }
+    }
+
+    function submitAttendanceByCode() {
+      const input = document.getElementById('attendance-code-input');
+      processAttendance(input.value);
+      input.value = '';
+    }
+
+    function startQrScannerWithFacing(facingMode) {
+      const btn = document.getElementById('btn-toggle-scan');
+      html5QrScanner = new Html5Qrcode('qr-reader');
+      html5QrScanner.start(
+        { facingMode: facingMode },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
+        (decodedText) => {
+          processAttendance(decodedText);
+          html5QrScanner.stop().then(() => {
+            isScannerRunning = false;
+            btn.textContent = 'Buka Kamera';
+          });
+        },
+        () => {}
+      ).then(() => {
+        isScannerRunning = true;
+        btn.textContent = 'Tutup Kamera';
+      }).catch(err => {
+        alert('Kamera tidak dapat diakses: ' + err);
+      });
+    }
+
+    function toggleQrScanner() {
+      const btn = document.getElementById('btn-toggle-scan');
+      const facingMode = document.getElementById('camera-facing-select').value;
+      if (typeof Html5Qrcode === 'undefined') {
+        alert('Library QR Scanner belum dimuat. Periksa koneksi internet Anda.');
+        return;
+      }
+      if (isScannerRunning && html5QrScanner) {
+        html5QrScanner.stop().then(() => {
+          isScannerRunning = false;
+          btn.textContent = 'Buka Kamera';
+          document.getElementById('qr-reader').innerHTML = 'Pilih Kamera Depan / Belakang lalu klik "Buka Kamera"';
+        });
+        return;
+      }
+      startQrScannerWithFacing(facingMode);
+    }
+
+    function switchCameraFacing() {
+      if (!isScannerRunning || !html5QrScanner) return;
+      const facingMode = document.getElementById('camera-facing-select').value;
+      html5QrScanner.stop().then(() => {
+        isScannerRunning = false;
+        startQrScannerWithFacing(facingMode);
+      });
+    }
+
+    function renderTodayAttendance() {
+      const today = getTodayISO();
+      const dayBadge = document.getElementById('today-att-day-badge');
+      if (dayBadge) dayBadge.textContent = `(${formatDayDate(today)})`;
+
+      const shiftFilter = document.getElementById('today-att-shift-filter')?.value || 'all';
+      const list = attendance.filter(a => {
+        if (a.date !== today) return false;
+        if (shiftFilter === 'all') return true;
+        if (shiftFilter === 'izin') return a.type === 'izin' || a.shift === 'izin';
+        return a.type !== 'izin' && (a.shift || '1') === shiftFilter;
+      });
+      const tbody = document.getElementById('today-attendance-tbody');
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-gray-400">Belum ada catatan absensi hari ini pada filter ini</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(a => {
+        const isLeave = a.type === 'izin' || a.shift === 'izin';
+        const lateSec = Number(a.lateSeconds ?? (Number(a.lateMinutes || 0) * 60));
+        const isLate = !isLeave && lateSec > 0;
+
+        const rowClass = isLate
+          ? 'bg-red-50 text-red-700 font-medium'
+          : 'bg-white text-[#111111]';
+
+        const shiftBadge = isLeave
+          ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-white text-[#111111] border border-[#111111]">Izin</span>'
+          : (a.shift === '2'
+              ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#111111] text-white">Shift 2</span>'
+              : '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-[#111111] border border-gray-300">Shift 1</span>');
+
+        const statusText = isLeave
+          ? `Izin${a.reason ? ' — ' + a.reason : ''}`
+          : (isLate ? `Telat ${formatDurationMinutesSeconds(lateSec)}` : 'Tepat Waktu');
+
+        return `
+          <tr class="${rowClass}">
+            <td class="px-4 py-3 text-xs whitespace-nowrap">${formatDayDate(a.date)}</td>
+            <td class="px-4 py-3">${a.name}</td>
+            <td class="px-4 py-3 font-mono text-xs">${a.code}</td>
+            <td class="px-4 py-3">${shiftBadge}</td>
+            <td class="px-4 py-3 font-mono text-xs">${a.clockIn}</td>
+            <td class="px-4 py-3 font-mono text-xs">${a.clockOut}</td>
+            <td class="px-4 py-3 font-semibold">${statusText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== PAGE 3: MENU OWNER ====================
+    function unlockOwner() {
+      const pin = document.getElementById('owner-pin-input').value;
+      if (pin === settings.ownerPin) {
+        document.getElementById('owner-lock-screen').classList.add('hidden');
+        document.getElementById('owner-dashboard').classList.remove('hidden');
+        document.getElementById('owner-pin-input').value = '';
+        switchOwnerTab('laporan-penjualan');
+      } else {
+        alert('PIN Owner salah!');
+      }
+    }
+
+    function lockOwner() {
+      document.getElementById('owner-dashboard').classList.add('hidden');
+      document.getElementById('owner-lock-screen').classList.remove('hidden');
+    }
+
+    function switchOwnerTab(tab) {
+      const tabs = ['laporan-penjualan', 'laporan-absensi', 'kelola-karyawan', 'kelola-menu', 'pengaturan-toko'];
+      tabs.forEach(t => {
+        document.getElementById('owner-panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('otab-' + t);
+        if (t === tab) {
+          btn.className = 'w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#111111] text-white text-center truncate';
+        } else {
+          btn.className = 'w-full px-3 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#111111] border border-gray-300 text-center truncate';
+        }
+      });
+
+      if (tab === 'laporan-penjualan') renderOwnerSales();
+      if (tab === 'laporan-absensi') {
+        populateAttendanceEmployeeDropdowns();
+        renderOwnerAttendance();
+      }
+      if (tab === 'kelola-karyawan') renderEmployeeCards();
+      if (tab === 'kelola-menu') renderOwnerMenuTable();
+      if (tab === 'pengaturan-toko') {
+        loadStoreSettings();
+        updateJsonStatsBadge();
+      }
+    }
+
+    function initOwnerFilters() {
+      const today = getTodayISO();
+      const month = today.slice(0, 7);
+      const salesDate = document.getElementById('sales-filter-date');
+      const salesMonth = document.getElementById('sales-filter-month');
+      const attDate = document.getElementById('att-filter-date');
+      const attMonth = document.getElementById('att-filter-month');
+      const izinDate = document.getElementById('izin-date-input');
+
+      if (salesDate && !salesDate.value) salesDate.value = today;
+      if (salesMonth && !salesMonth.value) salesMonth.value = month;
+      if (attDate && !attDate.value) attDate.value = today;
+      if (attMonth && !attMonth.value) attMonth.value = month;
+      if (izinDate && !izinDate.value) izinDate.value = today;
+
+      populateAttendanceEmployeeDropdowns();
+    }
+
+    function populateAttendanceEmployeeDropdowns() {
+      const filterSel = document.getElementById('att-filter-employee');
+      const izinSel = document.getElementById('izin-employee-select');
+      if (filterSel) {
+        const prev = filterSel.value || 'all';
+        filterSel.innerHTML = '<option value="all">Semua Karyawan</option>' +
+          employees.map(e => `<option value="${e.id}">${e.name} (${e.code})</option>`).join('');
+        filterSel.value = [...filterSel.options].some(o => o.value === prev) ? prev : 'all';
+      }
+      if (izinSel) {
+        const prevIzin = izinSel.value;
+        izinSel.innerHTML = employees.length > 0
+          ? employees.map(e => `<option value="${e.id}">${e.name} (${e.code})</option>`).join('')
+          : '<option value="">Belum ada karyawan</option>';
+        if (prevIzin && [...izinSel.options].some(o => o.value === prevIzin)) {
+          izinSel.value = prevIzin;
+        }
+      }
+    }
+
+    // --- Laporan Penjualan (Harian & Bulanan + Tunai & QRIS) ---
+    function renderOwnerSales() {
+      const mode = document.getElementById('sales-filter-mode').value;
+      const dateInput = document.getElementById('sales-filter-date');
+      const monthInput = document.getElementById('sales-filter-month');
+      const dayCaption = document.getElementById('sales-filter-day-caption');
+
+      dateInput.classList.toggle('hidden', mode !== 'daily');
+      monthInput.classList.toggle('hidden', mode !== 'monthly');
+
+      const filterVal = mode === 'daily' ? dateInput.value : monthInput.value;
+      if (dayCaption) {
+        dayCaption.textContent = mode === 'daily' && filterVal ? `(${formatDayDate(filterVal)})` : (filterVal ? `(Bulan ${filterVal})` : '');
+      }
+
+      const filtered = orders.filter(o => mode === 'daily' ? o.date === filterVal : String(o.date || '').startsWith(filterVal));
+
+      const totalCash = filtered
+        .filter(o => normalizePaymentMethod(o.paymentMethod) === 'Tunai')
+        .reduce((s, o) => s + o.total, 0);
+      const totalQris = filtered
+        .filter(o => normalizePaymentMethod(o.paymentMethod) === 'QRIS')
+        .reduce((s, o) => s + o.total, 0);
+      const totalRev = totalCash + totalQris;
+
+      document.getElementById('owner-sales-count').textContent = filtered.length;
+      document.getElementById('owner-sales-cash').textContent = formatRupiah(totalCash);
+      document.getElementById('owner-sales-qris').textContent = formatRupiah(totalQris);
+      document.getElementById('owner-sales-total').textContent = formatRupiah(totalRev);
+
+      const tbody = document.getElementById('owner-sales-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-gray-400">Tidak ada data penjualan pada periode ini</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const pay = normalizePaymentMethod(o.paymentMethod);
+        const payBadge = pay === 'QRIS'
+          ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#111111] text-white">QRIS</span>'
+          : '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-[#111111] border border-gray-300">Tunai</span>';
+
+        return `
+          <tr>
+            <td class="px-4 py-3 text-xs font-medium whitespace-nowrap">${formatDayDate(o.date)}</td>
+            <td class="px-4 py-3 text-xs font-mono whitespace-nowrap">${o.time}</td>
+            <td class="px-4 py-3 font-medium">${o.customer}</td>
+            <td class="px-4 py-3 text-xs text-gray-600">${o.items.map(i => `${i.name} (${i.qty})`).join(', ')}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${payBadge}</td>
+            <td class="px-4 py-3 font-semibold whitespace-nowrap">${formatRupiah(o.total)}</td>
+            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="reprintOrderById('${o.id}')" class="btn-outline px-2.5 py-1 rounded text-xs">Cetak</button>
+              <button type="button" onclick="deleteOrderById('${o.id}')" class="btn-outline px-2.5 py-1 rounded text-xs text-red-600">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function reprintOrderById(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) printBrowserReceipt(order);
+    }
+
+    // --- Catat Izin Karyawan ---
+    function recordEmployeeLeave() {
+      const empId = document.getElementById('izin-employee-select').value;
+      const dateISO = document.getElementById('izin-date-input').value || getTodayISO();
+      const reason = document.getElementById('izin-reason-input').value.trim() || 'Izin';
+
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) {
+        alert('Pilih karyawan terlebih dahulu.');
+        return;
+      }
+
+      syncEmployeeLeaveAttendance(emp, dateISO, reason);
+      if (dateISO === getTodayISO()) {
+        emp.shift = 'izin';
+        emp.leaveReason = reason;
+      }
+
+      saveData();
+      document.getElementById('izin-reason-input').value = '';
+      renderTodayAttendance();
+      renderOwnerAttendance();
+      if (!document.getElementById('owner-panel-kelola-karyawan').classList.contains('hidden')) {
+        renderEmployeeCards();
+      }
+      alert(`Izin ${emp.name} pada ${formatDayDate(dateISO)} berhasil dicatat (potongan 1 hari gaji).`);
+    }
+
+    // --- Laporan Absensi & Rekap Gaji Per Karyawan ---
+    function renderOwnerAttendance() {
+      const mode = document.getElementById('att-filter-mode').value;
+      const empFilter = document.getElementById('att-filter-employee')?.value || 'all';
+      const dateInput = document.getElementById('att-filter-date');
+      const monthInput = document.getElementById('att-filter-month');
+
+      dateInput.classList.toggle('hidden', mode !== 'daily');
+      monthInput.classList.toggle('hidden', mode !== 'monthly');
+
+      const periodVal = mode === 'daily' ? dateInput.value : monthInput.value;
+      const container = document.getElementById('per-employee-report-container');
+      if (!container) return;
+
+      const targetEmployees = empFilter === 'all'
+        ? employees
+        : employees.filter(e => e.id === empFilter);
+
+      if (targetEmployees.length === 0) {
+        container.innerHTML = '<div class="border border-gray-200 rounded-xl p-8 text-center text-xs text-gray-400 bg-white">Belum ada data karyawan</div>';
+        return;
+      }
+
+      container.innerHTML = targetEmployees.map(emp => {
+        const empRecords = attendance.filter(a => {
+          const matchEmp = a.employeeId === emp.id || a.code === emp.code;
+          if (!matchEmp) return false;
+          return mode === 'daily' ? a.date === periodVal : String(a.date || '').startsWith(periodVal);
+        }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        const baseSalary = Number(emp.monthlySalary || 1000000);
+        const shiftForRate = emp.shift === '2' ? '2' : '1';
+        const rates = calculateSalaryRates(baseSalary, shiftForRate);
+
+        let hadirCount = 0;
+        let izinCount = 0;
+        let totalLateSeconds = 0;
+        let totalLateDeduction = 0;
+        let totalLeaveDeduction = 0;
+
+        const rowsHtml = empRecords.map(rec => {
+          const isLeave = rec.type === 'izin' || rec.shift === 'izin';
+          const recShift = rec.shift === '2' ? '2' : '1';
+          const recRates = calculateSalaryRates(baseSalary, recShift);
+
+          if (isLeave) {
+            izinCount += 1;
+            const potIzin = recRates.daily;
+            totalLeaveDeduction += potIzin;
+
+            return `
+              <tr class="bg-white text-[#111111]">
+                <td class="px-4 py-3 text-xs font-medium whitespace-nowrap">${formatDayDate(rec.date)}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-semibold border border-[#111111] bg-white">Izin</span></td>
+                <td class="px-4 py-3 font-mono text-xs">${rec.clockIn}</td>
+                <td class="px-4 py-3 font-mono text-xs">${rec.clockOut}</td>
+                <td class="px-4 py-3 text-xs">Izin (${rec.reason || '-'})</td>
+                <td class="px-4 py-3 text-xs font-semibold whitespace-nowrap">Potongan 1 Hari (${formatRupiah(potIzin)})</td>
+                <td class="px-4 py-3 text-right">
+                  <button type="button" onclick="deleteAttendanceRecord('${rec.id}')" class="btn-outline px-2 py-1 rounded text-[11px] text-red-600">Hapus</button>
+                </td>
+              </tr>
+            `;
+          }
+
+          hadirCount += 1;
+          const lateSec = Number(rec.lateSeconds ?? (Number(rec.lateMinutes || 0) * 60));
+          totalLateSeconds += lateSec;
+          const lateCalc = calculateLateDeduction(lateSec, baseSalary, recShift);
+          totalLateDeduction += lateCalc.deduction;
+
+          const isLate = lateSec > 0;
+          const rowClass = isLate ? 'bg-red-50 text-red-700 font-medium' : 'bg-white text-[#111111]';
+          const shiftBadge = recShift === '2'
+            ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#111111] text-white">Shift 2</span>'
+            : '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-[#111111] border border-gray-300">Shift 1</span>';
+
+          const statusKet = !isLate
+            ? 'Tepat Waktu'
+            : (lateCalc.withinTolerance
+                ? `Telat ${formatDurationMinutesSeconds(lateSec)} (Toleransi < 5 mnt)`
+                : `Telat ${formatDurationMinutesSeconds(lateSec)} (>= 5 mnt)`);
+
+          const potText = !isLate
+            ? 'Rp 0'
+            : (lateCalc.withinTolerance
+                ? 'Rp 0 (Toleransi)'
+                : formatRupiah(lateCalc.deduction));
+
+          return `
+            <tr class="${rowClass}">
+              <td class="px-4 py-3 text-xs font-medium whitespace-nowrap">${formatDayDate(rec.date)}</td>
+              <td class="px-4 py-3">${shiftBadge}</td>
+              <td class="px-4 py-3 font-mono text-xs">${rec.clockIn}</td>
+              <td class="px-4 py-3 font-mono text-xs">${rec.clockOut}</td>
+              <td class="px-4 py-3 text-xs font-semibold">${statusKet}</td>
+              <td class="px-4 py-3 text-xs font-semibold whitespace-nowrap">${potText}</td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" onclick="deleteAttendanceRecord('${rec.id}')" class="btn-outline px-2 py-1 rounded text-[11px] text-red-600">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalDeduction = totalLateDeduction + totalLeaveDeduction;
+        const netSalary = Math.max(0, baseSalary - totalDeduction);
+
+        return `
+          <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+            <div class="p-4 bg-gray-50 border-b border-gray-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-base font-bold text-[#111111]">${emp.name}</h4>
+                  <span class="px-2 py-0.5 rounded text-xs font-mono bg-white border border-gray-300">${emp.code}</span>
+                  <span class="text-xs text-gray-500">• Periode: <strong>${periodVal || '-'}</strong></span>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-1">
+                  Gaji Pokok: <strong>${formatRupiah(baseSalary)}</strong> • Upah/Hari: <strong>${formatRupiah(rates.daily)}</strong> • Upah/Detik: <strong>${formatRupiah(rates.perSecond)}</strong>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-200">Hadir: <strong>${hadirCount}</strong></span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-200">Izin: <strong>${izinCount}</strong> (${formatRupiah(totalLeaveDeduction)})</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-200">Total Telat: <strong>${formatDurationMinutesSeconds(totalLateSeconds)}</strong> (${formatRupiah(totalLateDeduction)})</span>
+                <span class="px-3 py-1 rounded-lg bg-[#111111] text-white font-semibold">Gaji Diterima: ${formatRupiah(netSalary)}</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left min-w-[760px]">
+                <thead class="bg-white border-b border-gray-200 text-xs uppercase text-gray-500">
+                  <tr>
+                    <th class="px-4 py-2.5">Hari & Tanggal</th>
+                    <th class="px-4 py-2.5">Shift</th>
+                    <th class="px-4 py-2.5">Jam Masuk</th>
+                    <th class="px-4 py-2.5">Jam Pulang</th>
+                    <th class="px-4 py-2.5">Status / Telat</th>
+                    <th class="px-4 py-2.5">Potongan</th>
+                    <th class="px-4 py-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  ${rowsHtml || '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-gray-400">Belum ada riwayat absensi/izin pada periode ini</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteAttendanceRecord(attId) {
+      if (!confirm('Hapus catatan absensi/izin ini?')) return;
+      attendance = attendance.filter(a => a.id !== attId);
+      saveData();
+      renderTodayAttendance();
+      renderOwnerAttendance();
+    }
+
+    // --- Kelola Karyawan, Gaji & QR ---
+    function addEmployee() {
+      const name = document.getElementById('emp-name-input').value.trim();
+      let code = document.getElementById('emp-code-input').value.trim().toUpperCase();
+      const monthlySalary = Math.max(0, Number(document.getElementById('emp-salary-input').value || 1000000));
+      const shift = document.getElementById('emp-shift-input').value || '1';
+
+      if (!name) {
+        alert('Nama karyawan wajib diisi.');
+        return;
+      }
+      if (!code) {
+        code = 'SAKA-' + String(Math.floor(100 + Math.random() * 900));
+      }
+      if (employees.some(e => e.code === code)) {
+        alert('Kode unik sudah digunakan karyawan lain.');
+        return;
+      }
+
+      const newEmp = {
+        id: 'emp-' + Date.now(),
+        name,
+        code,
+        shift,
+        monthlySalary,
+        leaveReason: shift === 'izin' ? 'Izin' : ''
+      };
+
+      employees.push(newEmp);
+      if (shift === 'izin') {
+        syncEmployeeLeaveAttendance(newEmp, getTodayISO(), 'Izin');
+      }
+
+      saveData();
+      document.getElementById('emp-name-input').value = '';
+      document.getElementById('emp-code-input').value = '';
+      document.getElementById('emp-salary-input').value = '';
+      populateAttendanceEmployeeDropdowns();
+      renderEmployeeCards();
+      renderTodayAttendance();
+    }
+
+    function updateEmployeeShift(empId, newShift) {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return;
+      emp.shift = newShift;
+      if (newShift === 'izin') {
+        const reason = prompt(`Masukkan alasan izin untuk ${emp.name} hari ini:`, emp.leaveReason || 'Izin');
+        emp.leaveReason = (reason && reason.trim()) || 'Izin';
+        syncEmployeeLeaveAttendance(emp, getTodayISO(), emp.leaveReason);
+      } else {
+        emp.leaveReason = '';
+      }
+      saveData();
+      renderEmployeeCards();
+      renderTodayAttendance();
+      if (!document.getElementById('owner-panel-laporan-absensi').classList.contains('hidden')) {
+        renderOwnerAttendance();
+      }
+    }
+
+    function updateEmployeeSalary(empId, newSalaryVal) {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return;
+      emp.monthlySalary = Math.max(0, Number(newSalaryVal || 0));
+      saveData();
+      renderEmployeeCards();
+      if (!document.getElementById('owner-panel-laporan-absensi').classList.contains('hidden')) {
+        renderOwnerAttendance();
+      }
+    }
+
+    function deleteEmployee(id) {
+      if (!confirm('Hapus karyawan ini?')) return;
+      employees = employees.filter(e => e.id !== id);
+      saveData();
+      populateAttendanceEmployeeDropdowns();
+      renderEmployeeCards();
+    }
+
+    function renderEmployeeCards() {
+      const grid = document.getElementById('employee-list-grid');
+      if (employees.length === 0) {
+        grid.innerHTML = '<p class="col-span-full text-center text-xs text-gray-400 py-6">Belum ada data karyawan</p>';
+        return;
+      }
+
+      grid.innerHTML = employees.map(emp => {
+        const s = emp.shift || '1';
+        const salary = Number(emp.monthlySalary || 1000000);
+        const rates = calculateSalaryRates(salary, s === '2' ? '2' : '1');
+
+        return `
+          <div class="border border-gray-200 rounded-xl p-4 bg-white flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="text-center border-b border-gray-100 pb-2.5">
+                <p class="font-bold text-base text-[#111111]">${emp.name}</p>
+                <p class="text-xs font-mono text-gray-500 mt-0.5">${emp.code}</p>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Gaji Bulanan (Rp)</label>
+                <input type="number" min="0" step="1000" value="${salary}" onchange="updateEmployeeSalary('${emp.id}', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white focus:outline-none focus:border-[#111111]" />
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-lg p-2.5 grid grid-cols-2 gap-2 text-[11px]">
+                <div>
+                  <span class="text-gray-500 block">Per Hari (${rates.workDays} hr)</span>
+                  <strong class="text-[#111111]">${formatRupiah(rates.daily)}</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Per Jam (${rates.shiftHours} jam)</span>
+                  <strong class="text-[#111111]">${formatRupiah(rates.hourly)}</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Per Menit</span>
+                  <strong class="text-[#111111]">${formatRupiah(rates.perMinute)}</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Per Detik</span>
+                  <strong class="text-[#111111]">${formatRupiah(rates.perSecond)}</strong>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Status / Jadwal Shift</label>
+                <select onchange="updateEmployeeShift('${emp.id}', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-gray-50 focus:outline-none focus:border-[#111111]">
+                  <option value="1" ${s === '1' ? 'selected' : ''}>Shift 1 (${settings.shift1Start} - ${settings.shift1End})</option>
+                  <option value="2" ${s === '2' ? 'selected' : ''}>Shift 2 (${settings.shift2Start} - ${settings.shift2End})</option>
+                  <option value="izin" ${s === 'izin' ? 'selected' : ''}>Izin (Potong 1 Hari Gaji)</option>
+                  <option value="off" ${s === 'off' ? 'selected' : ''}>Libur (Off)</option>
+                </select>
+              </div>
+
+              <div class="flex justify-center pt-1">
+                <div id="qr-box-${emp.id}" class="p-2 border border-gray-200 rounded-lg bg-white"></div>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="printEmployeeQr('${emp.id}')" class="btn-primary flex-1 py-1.5 rounded-lg text-xs font-semibold">Cetak QR</button>
+              <button type="button" onclick="deleteEmployee('${emp.id}')" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      employees.forEach(emp => {
+        const box = document.getElementById('qr-box-' + emp.id);
+        if (box && typeof QRCode !== 'undefined') {
+          box.innerHTML = '';
+          new QRCode(box, { text: emp.code, width: 104, height: 104 });
+        }
+      });
+    }
+
+    function printEmployeeQr(empId) {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return;
+      const qrImg = document.querySelector(`#qr-box-${emp.id} img`);
+      const qrSrc = qrImg ? qrImg.src : '';
+      const area = document.getElementById('print-area');
+      area.classList.remove('hidden');
+      area.innerHTML = `
+        <div style="width: 240px; margin: 20px auto; border: 2px solid #111111; border-radius: 12px; padding: 20px; text-align: center; font-family: sans-serif;">
+          ${LOGO_SVG_STRING}
+          <div style="font-weight: bold; font-size: 15px; margin-bottom: 2px;">KEDAI SAKA COFFEE</div>
+          <div style="font-size: 10px; color: #555; margin-bottom: 12px;">${STORE_ADDRESS}</div>
+          ${qrSrc ? `<img src="${qrSrc}" style="width: 140px; height: 140px; margin: 0 auto 12px;" />` : ''}
+          <div style="font-weight: bold; font-size: 16px;">${emp.name}</div>
+          <div style="font-family: monospace; font-size: 13px; margin-top: 4px;">${emp.code}</div>
+        </div>
+      `;
+      window.print();
+      area.classList.add('hidden');
+    }
+
+    // --- Kelola Menu ---
+    function addMenu() {
+      const name = document.getElementById('new-menu-name').value.trim();
+      const category = normalizeCategory(document.getElementById('new-menu-category').value);
+      const price = Number(document.getElementById('new-menu-price').value);
+      if (!name || price <= 0) {
+        alert('Nama menu dan harga harus diisi dengan benar.');
+        return;
+      }
+      menus.push({ id: 'menu-' + Date.now(), name, category, price });
+      saveData();
+      document.getElementById('new-menu-name').value = '';
+      document.getElementById('new-menu-price').value = '';
+      renderOwnerMenuTable();
+      renderMenuGrid();
+    }
+
+    function updateMenuCategory(menuId, newCategory) {
+      const item = menus.find(m => m.id === menuId);
+      if (!item) return;
+      item.category = normalizeCategory(newCategory);
+      saveData();
+      renderMenuGrid();
+    }
+
+    function deleteMenu(id) {
+      if (!confirm('Hapus menu ini?')) return;
+      menus = menus.filter(m => m.id !== id);
+      saveData();
+      renderOwnerMenuTable();
+      renderMenuGrid();
+    }
+
+    function renderOwnerMenuTable() {
+      const tbody = document.getElementById('owner-menu-tbody');
+      if (menus.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-gray-400">Belum ada menu</td></tr>';
+        return;
+      }
+      tbody.innerHTML = menus.map(m => {
+        const currentCat = normalizeCategory(m.category);
+        return `
+          <tr>
+            <td class="px-4 py-3 font-medium">${m.name}</td>
+            <td class="px-4 py-3">
+              <select onchange="updateMenuCategory('${m.id}', this.value)" class="border border-gray-300 rounded-lg px-2.5 py-1 text-xs bg-white focus:outline-none focus:border-[#111111]">
+                ${MENU_CATEGORIES.map(cat => `<option value="${cat}" ${cat === currentCat ? 'selected' : ''}>${cat}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-4 py-3">${formatRupiah(m.price)}</td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" onclick="deleteMenu('${m.id}')" class="btn-outline px-2.5 py-1 rounded text-xs text-red-600">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Pengaturan Toko, Libur, Shift & PIN ---
+    function loadStoreSettings() {
+      document.getElementById('setting-store-open').value = settings.storeOpen;
+      document.getElementById('setting-store-close').value = settings.storeClose;
+
+      [0, 1, 2, 3, 4, 5, 6].forEach(d => {
+        const cb = document.getElementById('holiday-day-' + d);
+        if (cb) cb.checked = settings.weeklyHolidays.includes(d);
+      });
+
+      renderSpecialHolidaysList();
+
+      document.getElementById('setting-shift1-start').value = settings.shift1Start;
+      document.getElementById('setting-shift1-end').value = settings.shift1End;
+      document.getElementById('setting-shift2-start').value = settings.shift2Start;
+      document.getElementById('setting-shift2-end').value = settings.shift2End;
+      document.getElementById('setting-work-days').value = settings.workDaysPerMonth;
+
+      document.getElementById('current-pin-display').textContent = settings.ownerPin;
+      document.getElementById('new-owner-pin').value = '';
+      document.getElementById('confirm-owner-pin').value = '';
+    }
+
+    function renderSpecialHolidaysList() {
+      const box = document.getElementById('special-holidays-list');
+      if (!box) return;
+      if (!settings.specialHolidays.length) {
+        box.innerHTML = '<span class="text-[11px] text-gray-400">Belum ada tanggal libur khusus</span>';
+        return;
+      }
+      box.innerHTML = settings.specialHolidays.map(dt => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gray-300 bg-gray-50 text-xs">
+          <span>${formatDayDate(dt)}</span>
+          <button type="button" onclick="removeSpecialHoliday('${dt}')" class="font-bold text-red-600 hover:underline">x</button>
+        </span>
+      `).join('');
+    }
+
+    function addSpecialHoliday() {
+      const inp = document.getElementById('special-holiday-date');
+      const val = inp.value;
+      if (!val) return;
+      if (!settings.specialHolidays.includes(val)) {
+        settings.specialHolidays.push(val);
+        settings.specialHolidays.sort();
+        saveData();
+        renderSpecialHolidaysList();
+        updateClockAndStoreStatus();
+      }
+      inp.value = '';
+    }
+
+    function removeSpecialHoliday(dateISO) {
+      settings.specialHolidays = settings.specialHolidays.filter(d => d !== dateISO);
+      saveData();
+      renderSpecialHolidaysList();
+      updateClockAndStoreStatus();
+    }
+
+    function saveStoreHoursAndHolidays() {
+      const openVal = document.getElementById('setting-store-open').value;
+      const closeVal = document.getElementById('setting-store-close').value;
+      if (!openVal || !closeVal) {
+        alert('Jam buka dan jam tutup toko wajib diisi.');
+        return;
+      }
+
+      const selectedDays = [];
+      [0, 1, 2, 3, 4, 5, 6].forEach(d => {
+        const cb = document.getElementById('holiday-day-' + d);
+        if (cb && cb.checked) selectedDays.push(d);
+      });
+
+      settings.storeOpen = openVal;
+      settings.storeClose = closeVal;
+      settings.weeklyHolidays = selectedDays;
+      saveData();
+      refreshScheduleDisplays();
+      updateClockAndStoreStatus();
+      alert('Pengaturan jam buka/tutup dan hari libur toko berhasil disimpan.');
+    }
+
+    function saveShiftHours() {
+      const s1Start = document.getElementById('setting-shift1-start').value;
+      const s1End = document.getElementById('setting-shift1-end').value;
+      const s2Start = document.getElementById('setting-shift2-start').value;
+      const s2End = document.getElementById('setting-shift2-end').value;
+      const workDays = Math.max(1, Math.min(31, Number(document.getElementById('setting-work-days').value || 30)));
+
+      if (!s1Start || !s1End || !s2Start || !s2End) {
+        alert('Semua jam masuk dan jam pulang Shift 1 & Shift 2 wajib diisi.');
+        return;
+      }
+
+      settings.shift1Start = s1Start;
+      settings.shift1End = s1End;
+      settings.shift2Start = s2Start;
+      settings.shift2End = s2End;
+      settings.workDaysPerMonth = workDays;
+      saveData();
+      refreshScheduleDisplays();
+      if (!document.getElementById('owner-panel-kelola-karyawan').classList.contains('hidden')) {
+        renderEmployeeCards();
+      }
+      if (!document.getElementById('owner-panel-laporan-absensi').classList.contains('hidden')) {
+        renderOwnerAttendance();
+      }
+      alert('Jam shift dan hari kerja per bulan berhasil disimpan.');
+    }
+
+    function updateOwnerPin() {
+      const newPin = document.getElementById('new-owner-pin').value.trim();
+      const confirmPin = document.getElementById('confirm-owner-pin').value.trim();
+      if (newPin.length < 4) {
+        alert('PIN baru minimal 4 karakter.');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert('Konfirmasi PIN tidak cocok!');
+        return;
+      }
+      settings.ownerPin = newPin;
+      saveData();
+      loadStoreSettings();
+      alert('PIN Owner berhasil diperbarui.');
+    }
+
+    function resetDefaultOwnerPin() {
+      if (!confirm('Kembalikan PIN Owner ke default (1234)?')) return;
+      settings.ownerPin = '1234';
+      saveData();
+      loadStoreSettings();
+      alert('PIN Owner berhasil di-reset ke 1234.');
+    }
+
+    // ==================== INISIALISASI ====================
+    setInterval(updateClockAndStoreStatus, 1000);
+    updateClockAndStoreStatus();
+    refreshScheduleDisplays();
+    renderMenuGrid();
+    updateDailyOrderSummary();
+    renderTodayAttendance();
+    updateJsonStatsBadge();
+  </script>
+</body>
+</html>
